@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.9 — 2026-11-29 — Explain Zoho rate-limit error 6045
+
+- **Docs.** Zoho answers a request-rate limit with HTTP 400 and errorCode 6045. The client retries only 429 and 5xx, so models saw a plain failure and tried again at once. The error text now adds a hint: wait about 60 seconds and make fewer calls. The `zoho_query_data_async` text says the same.
+- `tests/surface.test.ts` checks the new text and the hint.
+
 ## 1.11.8 — 2026-11-29 — Say that zoho_get_metadata needs exact names
 
 - **Docs.** `zoho_get_metadata` returned 404 (errorCode 7103, "Workspace not found") for a wrong workspace name. The tool text and the argument text now say that the names must match exactly, and that `zoho_list_workspaces` and `zoho_list_views` give the real names.

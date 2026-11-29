@@ -8,7 +8,7 @@ import { describe, it, expect } from "vitest";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { registerTools, READ_VERBS, RENAMES, type RegisterToolsOptions } from "../src/tools.js";
+import { registerTools, rateLimitHint, READ_VERBS, RENAMES, type RegisterToolsOptions } from "../src/tools.js";
 import { ZohoAnalyticsClient } from "../src/zohoanalytics.js";
 
 const noFetch = (async () => {
@@ -104,6 +104,14 @@ describe("tool surface", async () => {
     const props = tool?.inputSchema.properties as Record<string, { description?: string }>;
     expect(props.workspace_name.description).toContain("zoho_list_workspaces");
     expect(props.view_name.description).toContain("zoho_list_views");
+  });
+
+  it("zoho_query_data_async names the 6045 rate limit and rateLimitHint explains it", () => {
+    const tool = full.find((t) => t.name === "zoho_query_data_async");
+    expect(tool?.description).toContain("6045");
+    expect(rateLimitHint(6045)).toContain("rate limit");
+    expect(rateLimitHint(7103)).toBe("");
+    expect(rateLimitHint(null)).toBe("");
   });
 
   it("MCP_CORE is a subset of the full surface", () => {
