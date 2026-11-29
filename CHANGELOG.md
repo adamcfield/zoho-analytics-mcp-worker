@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.5 — 2026-11-29 — Retry the default-organization lookup after a failure
+
+- **Fix.** Since 1.11.1, a read call with no `ZOHO_ORG_ID` looks up the default organization once. The client marked the lookup as done before it ran. One failed lookup (network error, 5xx, empty list) left the client with no organization for its whole life, and every read then failed with error 8083 ("Organization id is not present in the request header"), for example `zoho_list_views`. The client now tries again on the next read, at most 3 times.
+- `tests/default-org.test.ts` covers the retry and the limit.
+
 ## 1.11.4 — 2026-11-29 — Say why zoho_read_view_data can fail with error 8542
 
 - **Docs.** `zoho_read_view_data` now says to use the named arguments and to leave `options` empty. Zoho returns 400 (errorCode 8542, "Unknown JSON attribute(s) found in the parameter CONFIG") when a model puts an unknown key in `options`. The tool text also points to `zoho_query_data` for SQL, joins and aggregates.
