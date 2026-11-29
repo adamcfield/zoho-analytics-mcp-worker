@@ -257,6 +257,7 @@ export class ZohoAnalyticsClient {
   private refreshToken?: string;
   private staticAccessToken?: string;
   private orgId?: string;
+  private orgLookedUp = false;
   private apiRoot: string;
   private accountsOrigin: string;
   private maxRetries: number;
@@ -446,6 +447,28 @@ export class ZohoAnalyticsClient {
   }
 
   /**
+   * No org id was configured: ask Zoho once for the account's default org (else the first)
+   * and keep it for this client. Zoho answers 400 (errorCode 8083) without the header.
+   * Best effort: on failure the call goes out as before and shows Zoho's own error.
+   */
+  private async lookupDefaultOrg(token: string): Promise<void> {
+    this.orgLookedUp = true;
+    try {
+      const res = await fetch(`${this.apiRoot}/orgs`, {
+        headers: { Authorization: `Zoho-oauthtoken ${token}`, Accept: "application/json" },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!res.ok) return;
+      const j = (await res.json()) as { data?: { orgs?: Array<{ orgId?: string | number; isDefault?: boolean }> } };
+      const orgs = (j.data?.orgs ?? []).filter((o) => o.orgId !== undefined);
+      const pick = orgs.find((o) => o.isDefault) ?? orgs[0];
+      if (pick) this.orgId = String(pick.orgId);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /**
    * Fetch with auth-token injection, one transparent refresh-and-retry on 401,
    * and bounded transient retry for idempotent (GET) calls. Returns the final
    * Response plus its body text; callers decide how to interpret it.
@@ -485,6 +508,7 @@ export class ZohoAnalyticsClient {
         Authorization: `Zoho-oauthtoken ${token}`,
         Accept: "application/json",
       };
+      if (!this.orgId && !this.orgLookedUp && path !== "/orgs") await this.lookupDefaultOrg(token);
       if (this.orgId) headers["ZANALYTICS-ORGID"] = this.orgId;
       if (contentType) headers["Content-Type"] = contentType;
       if (opts.headers) Object.assign(headers, opts.headers);

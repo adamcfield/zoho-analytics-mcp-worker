@@ -109,6 +109,32 @@ describe("CONFIG + headers", () => {
   });
 });
 
+describe("default org lookup", () => {
+  it("asks for the default org once when none is configured, then sends it", async () => {
+    const f = vi.fn(async (...args: FetchArgs) =>
+      String(args[0]).endsWith("/orgs")
+        ? new Response(JSON.stringify({ status: "success", data: { orgs: [{ orgId: 1, isDefault: false }, { orgId: 22, isDefault: true }] } }), { status: 200 })
+        : new Response(JSON.stringify({ status: "success", data: { views: [] } }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", f);
+    const c = new ZohoAnalyticsClient({ accessToken: "tok", dc: "com", backoffBaseMs: 1, maxRetries: 0 });
+    await c.getViews("WS");
+    await c.getViews("WS");
+    const orgCalls = f.mock.calls.filter((a) => String(a[0]).endsWith("/orgs"));
+    expect(orgCalls).toHaveLength(1);
+    const viewCalls = f.mock.calls.filter((a) => !String(a[0]).endsWith("/orgs"));
+    expect(viewCalls).toHaveLength(2);
+    for (const [, init] of viewCalls) expect((init?.headers as Record<string, string>)["ZANALYTICS-ORGID"]).toBe("22");
+  });
+
+  it("does not look up an org for the orgs call itself", async () => {
+    const f = vi.fn(async (..._a: FetchArgs) => new Response(JSON.stringify({ status: "success", data: { orgs: [] } }), { status: 200 }));
+    vi.stubGlobal("fetch", f);
+    await new ZohoAnalyticsClient({ accessToken: "tok", dc: "com", maxRetries: 0 }).getOrgs();
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("write transport (CONFIG placement)", () => {
   it("sends CONFIG in the form body (not the query) for writes", async () => {
     const f = vi.fn(async (..._args: FetchArgs) => new Response(JSON.stringify({ status: "success", data: {} }), { status: 200 }));

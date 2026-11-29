@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.1 — 2026-11-29 — Default organization when none is set
+
+- **No more `Organization id is not present` (errorCode 8083).** When no org id is configured (no `ZOHO_ORG_ID`, no grant `org`, no `X-Zoho-Org-Id`), the client now asks Zoho once for the account's default org (else the first) and sends it as `ZANALYTICS-ORGID`. Before, `zoho_list_views` and other workspace calls failed with 400. A configured org id is still used as is. If the lookup fails, the call goes out as before.
+- Tests in `tests/client.test.ts`.
+
 ## 1.11.0 — 2026-11-25 — Your own Zoho client in request headers
 
 - **Bring your own key on the bearer worker.** A request with `X-Zoho-Client-Id` + `X-Zoho-Client-Secret` + `X-Zoho-Refresh-Token` (optional `X-Zoho-DC`, `X-Zoho-Org-Id`) authenticates with Zoho itself: no `MCP_AUTH_TOKEN`, and none of the worker's `ZOHO_*` client, org, DC, URL overrides or token cache is used (`src/byo-headers.ts`). Until now the only header path was the operator's shared bearer token, so the team access gateway could only reach the operator's own Zoho account.
