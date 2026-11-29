@@ -28,6 +28,34 @@ describe("default org fallback (no orgId configured)", () => {
     expect(h["ZANALYTICS-ORGID"]).toBe("2");
   });
 
+  it("a failed lookup is tried again on the next read, and stops after 3 tries", async () => {
+    let orgCalls = 0;
+    const f = vi.fn(async (...[url]: FetchArgs) => {
+      if (String(url).includes("/restapi/v2/orgs")) {
+        orgCalls++;
+        return orgCalls === 1 ? new Response("down", { status: 503 }) : new Response(orgs, { status: 200 });
+      }
+      return new Response(ok, { status: 200 });
+    });
+    vi.stubGlobal("fetch", f);
+    const c = mk();
+    await c.getWorkspaces();
+    await c.getWorkspaces();
+    const last = f.mock.calls.at(-1)![1]?.headers as Record<string, string>;
+    expect(last["ZANALYTICS-ORGID"]).toBe("2");
+    expect(orgCalls).toBe(2);
+
+    // A lookup that never works is not repeated for ever.
+    let bad = 0;
+    vi.stubGlobal("fetch", vi.fn(async (...[url]: FetchArgs) => {
+      if (String(url).includes("/restapi/v2/orgs")) { bad++; return new Response("down", { status: 503 }); }
+      return new Response(ok, { status: 200 });
+    }));
+    const d = mk();
+    for (let i = 0; i < 5; i++) await d.getWorkspaces();
+    expect(bad).toBe(3);
+  });
+
   it("writes never guess an org", async () => {
     const f = mockSequence([ok]);
     vi.stubGlobal("fetch", f);

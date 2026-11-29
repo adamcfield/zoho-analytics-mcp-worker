@@ -257,7 +257,7 @@ export class ZohoAnalyticsClient {
   private refreshToken?: string;
   private staticAccessToken?: string;
   private orgId?: string;
-  private orgLookedUp = false;
+  private orgLookups = 0;
   private apiRoot: string;
   private accountsOrigin: string;
   private maxRetries: number;
@@ -488,8 +488,9 @@ export class ZohoAnalyticsClient {
       };
       // No org configured: read calls use the account's default org (Zoho answers
       // error 8083 without the header). Writes never guess an org.
-      if (!this.orgId && method === "GET" && path !== "/orgs" && !this.orgLookedUp) {
-        this.orgLookedUp = true;
+      if (!this.orgId && method === "GET" && path !== "/orgs" && this.orgLookups < 3) {
+        // A failed lookup (network error, 5xx, empty list) is tried again on a later call, at most 3 times.
+        this.orgLookups++;
         try {
           const r = await fetch(this.buildUrl("/orgs"), {
             headers: { Authorization: `Zoho-oauthtoken ${token}`, Accept: "application/json" },
