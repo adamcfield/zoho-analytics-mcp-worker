@@ -722,7 +722,7 @@ export function registerTools(
     "zoho_get_query_job",
     {
       description:
-        "Check an asynchronous export job's status (jobCode 1001/1002 = running, 1003 = FAILED server-side, 1004 = done, 1005 = invalid). Set download=true to also fetch the data once the job is complete — returns parsed rows for json exports or raw text for csv.",
+        "Check an asynchronous export job's status (jobCode 1001/1002 = running, 1003 = FAILED server-side, 1004 = done, 1005 = invalid). Set download=true to also fetch the data once the job is complete — returns parsed rows for json exports or raw text for csv. Use only a job_id that zoho_query_data_async or zoho_query_data returned, with the SAME workspace_id that made the job. Never guess an id. A 404 (errorCode 8525) means the job_id is unknown, expired, or paired with the wrong workspace: do not retry, start a new job.",
       inputSchema: {
         workspace_id: z.string().describe("Workspace id."),
         job_id: z.string().describe("Export job id from zoho_query_data_async / zoho_query_data."),

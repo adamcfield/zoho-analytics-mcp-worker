@@ -69,6 +69,13 @@ describe("tool surface", async () => {
     expect(readOnly.map((t) => t.name).sort()).toEqual(full.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name).sort());
   });
 
+  it("zoho_get_query_job says where the job_id comes from and what a 404 means", () => {
+    const d = full.find((t) => t.name === "zoho_get_query_job")?.description ?? "";
+    expect(d).toContain("SAME workspace_id");
+    expect(d).toContain("8525");
+    expect(d).toContain("start a new job");
+  });
+
   it("MCP_CORE is a subset of the full surface", () => {
     const all = new Set(full.map((t) => t.name));
     for (const t of core) expect(all.has(t.name), t.name).toBe(true);
