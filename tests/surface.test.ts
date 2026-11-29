@@ -31,6 +31,14 @@ describe("tool surface", async () => {
   const readOnly = (await (await connect({ readOnly: true })).listTools()).tools;
   const core = (await (await connect({ core: true })).listTools()).tools;
 
+  it("SQL tools tell the model to list the real table names first (error 7409)", () => {
+    for (const name of ["zoho_query_data", "zoho_query_data_async"]) {
+      const d = full.find((t) => t.name === name)?.description ?? "";
+      expect(d, name).toContain("zoho_describe_workspace");
+      expect(d, name).toContain("7409");
+    }
+  });
+
   it("has the expected tool counts per mode", () => {
     expect(full.length).toBe(144);
     expect(readOnly.length).toBe(51);
