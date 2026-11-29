@@ -626,7 +626,7 @@ export function registerTools(
     "zoho_query_data",
     {
       description:
-        "Run an ad-hoc SQL SELECT against a workspace and return the result rows. This is the headline analytics tool. Under the hood it creates an async bulk export job from your SQL, polls it to completion, downloads the result, and parses it. ZOHO SQL DIALECT RULES: double-quote ALL table/column names; aggregates (COUNT/SUM/MIN/MAX/AVG) are NOT allowed inside ORDER BY / GROUP BY / WHERE — alias the aggregate in SELECT and order by the alias (SELECT \"Region\", COUNT(*) AS \"N\" FROM \"Orders\" GROUP BY \"Region\" ORDER BY \"N\" DESC); every non-aggregated SELECT column must appear in GROUP BY. NOTE: columns marked PII in Zoho are silently EXCLUDED from exported rows (aggregating on them still works). Jobs routinely take 30-90s; if the wait window is exceeded you get a job_id to continue via zoho_get_query_job. Caps returned rows at max_rows.",
+        "Run an ad-hoc SQL SELECT against a workspace and return the result rows. This is the headline analytics tool. Under the hood it creates an async bulk export job from your SQL, polls it to completion, downloads the result, and parses it. FIRST get the exact table names from zoho_describe_workspace (a guessed name fails with error 7409, table does not exist). ZOHO SQL DIALECT RULES: double-quote ALL table/column names; aggregates (COUNT/SUM/MIN/MAX/AVG) are NOT allowed inside ORDER BY / GROUP BY / WHERE — alias the aggregate in SELECT and order by the alias (SELECT \"Region\", COUNT(*) AS \"N\" FROM \"Orders\" GROUP BY \"Region\" ORDER BY \"N\" DESC); every non-aggregated SELECT column must appear in GROUP BY. NOTE: columns marked PII in Zoho are silently EXCLUDED from exported rows (aggregating on them still works). Jobs routinely take 30-90s; if the wait window is exceeded you get a job_id to continue via zoho_get_query_job. Caps returned rows at max_rows.",
       inputSchema: {
         workspace_id: z.string().describe("Workspace id to run the query against."),
         sql_query: z.string().describe('SQL SELECT. Quote identifiers: SELECT "col" FROM "Table" WHERE ...'),
@@ -691,7 +691,7 @@ export function registerTools(
     "zoho_query_data_async",
     {
       description:
-        "Start an ASYNCHRONOUS export job (for large exports you don't want to block on) and return its job_id. Provide EITHER sql_query (export the query result) OR view_id (export a whole view). Then poll zoho_get_query_job(job_id, download=true) to fetch the data once it's ready. Defaults to CSV (best for large/raw exports).",
+        "Start an ASYNCHRONOUS export job (for large exports you don't want to block on) and return its job_id. Provide EITHER sql_query (export the query result) OR view_id (export a whole view). Table names in sql_query must be the exact names from zoho_describe_workspace or zoho_list_views (error 7409 = the table name does not exist in this workspace): list them first, never guess, and double-quote every name. Then poll zoho_get_query_job(job_id, download=true) to fetch the data once it's ready. Defaults to CSV (best for large/raw exports).",
       inputSchema: {
         workspace_id: z.string().describe("Workspace id."),
         sql_query: z.string().optional().describe("SQL SELECT to export (alternative to view_id)."),
