@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.10 — 2026-11-29 — Say it in zoho_get_query_job: rate limit 6045
+
+- **Docs.** Models polled `zoho_get_query_job` in a tight loop and hit Zoho rate limit errorCode 6045 many times. The tool text now says: wait about 60 seconds after 6045, and poll every 10 to 15 seconds at most.
+- `tests/surface.test.ts` checks the new text.
+
 ## 1.11.9 — 2026-11-29 — Explain Zoho rate-limit error 6045
 
 - **Docs.** Zoho answers a request-rate limit with HTTP 400 and errorCode 6045. The client retries only 429 and 5xx, so models saw a plain failure and tried again at once. The error text now adds a hint: wait about 60 seconds and make fewer calls. The `zoho_query_data_async` text says the same.

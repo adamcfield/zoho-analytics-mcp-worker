@@ -109,6 +109,8 @@ describe("tool surface", async () => {
   it("zoho_query_data_async names the 6045 rate limit and rateLimitHint explains it", () => {
     const tool = full.find((t) => t.name === "zoho_query_data_async");
     expect(tool?.description).toContain("6045");
+    const poll = full.find((t) => t.name === "zoho_get_query_job");
+    expect(poll?.description).toContain("6045");
     expect(rateLimitHint(6045)).toContain("rate limit");
     expect(rateLimitHint(7103)).toBe("");
     expect(rateLimitHint(null)).toBe("");
