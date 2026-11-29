@@ -109,6 +109,24 @@ describe("CONFIG + headers", () => {
   });
 });
 
+describe("default organization", () => {
+  it("looks up the default org once when none is configured and sends it", async () => {
+    const f = vi.fn(async (...[url]: FetchArgs) =>
+      String(url).includes("/orgs")
+        ? new Response(JSON.stringify({ status: "success", data: { orgs: [{ orgId: 11 }, { orgId: 22, isDefault: true }] } }), { status: 200 })
+        : new Response(JSON.stringify({ status: "success", data: { views: [] } }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", f);
+    const c = new ZohoAnalyticsClient({ accessToken: "tok", dc: "com", backoffBaseMs: 1, maxRetries: 0 });
+    await c.getViews("WS");
+    await c.getViews("WS");
+    const urls = f.mock.calls.map((a) => String(a[0]));
+    expect(urls.filter((u) => u.includes("/orgs"))).toHaveLength(1);
+    const last = f.mock.calls[f.mock.calls.length - 1][1]?.headers as Record<string, string>;
+    expect(last["ZANALYTICS-ORGID"]).toBe("22");
+  });
+});
+
 describe("write transport (CONFIG placement)", () => {
   it("sends CONFIG in the form body (not the query) for writes", async () => {
     const f = vi.fn(async (..._args: FetchArgs) => new Response(JSON.stringify({ status: "success", data: {} }), { status: 200 }));

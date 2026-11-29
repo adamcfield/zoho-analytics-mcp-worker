@@ -257,6 +257,7 @@ export class ZohoAnalyticsClient {
   private refreshToken?: string;
   private staticAccessToken?: string;
   private orgId?: string;
+  private orgLookup?: Promise<void>;
   private apiRoot: string;
   private accountsOrigin: string;
   private maxRetries: number;
@@ -445,6 +446,18 @@ export class ZohoAnalyticsClient {
     return new Promise((resolve) => setTimeout(resolve, delayMs));
   }
 
+  private resolveDefaultOrg(): Promise<void> {
+    this.orgLookup ??= (async () => {
+      const env = (await this.request("GET", "/orgs")) as { data?: { orgs?: Array<{ orgId?: string | number; isDefault?: boolean }> } };
+      const orgs = (env?.data?.orgs ?? []).filter((o) => o.orgId !== undefined);
+      const id = (orgs.find((o) => o.isDefault) ?? orgs[0])?.orgId;
+      if (id !== undefined) this.orgId = String(id);
+    })().catch(() => {
+      this.orgLookup = undefined; // try again on the next call; the real call reports its own error
+    });
+    return this.orgLookup;
+  }
+
   /**
    * Fetch with auth-token injection, one transparent refresh-and-retry on 401,
    * and bounded transient retry for idempotent (GET) calls. Returns the final
@@ -459,6 +472,9 @@ export class ZohoAnalyticsClient {
     const configInQuery = !!opts.form || method === "GET";
     const url = this.buildUrl(path, opts.config !== undefined && configInQuery ? opts.config : undefined);
     const isIdempotent = method === "GET" && !opts.neverRetry;
+    // No org configured: Zoho refuses workspace/data calls without the org header
+    // (errorCode 8083). Use the account's default org, looked up once per client.
+    if (!this.orgId && path !== "/orgs") await this.resolveDefaultOrg();
 
     let body: BodyInit | undefined;
     let contentType: string | undefined;
