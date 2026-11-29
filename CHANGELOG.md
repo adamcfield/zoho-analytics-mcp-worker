@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.2 — 2026-11-29 — Clearer SQL tool text
+
+- **Docs.** `zoho_query_data` and `zoho_query_data_async` now tell the model to call `zoho_describe_workspace` first to get the real table names. A model had guessed a table name and got Zoho error 7409.
+
 ## 1.11.1 — 2026-11-29 — Read tools work without ZOHO_ORG_ID
 
 - **Fix.** With no organization id configured, read calls failed with Zoho error 8083 ("Organization id is not present in the request header"), for example `zoho_describe_workspace`. A read call now looks up the account's default organization once and sends it. Write calls never guess an organization. Set `ZOHO_ORG_ID` to pin one.
