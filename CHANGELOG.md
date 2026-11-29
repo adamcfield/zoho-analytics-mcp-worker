@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.8 — 2026-11-29 — Say that zoho_get_metadata needs exact names
+
+- **Docs.** `zoho_get_metadata` returned 404 (errorCode 7103, "Workspace not found") for a wrong workspace name. The tool text and the argument text now say that the names must match exactly, and that `zoho_list_workspaces` and `zoho_list_views` give the real names.
+- `tests/surface.test.ts` checks the new text.
+
 ## 1.11.7 — 2026-11-29 — Name the required view_id argument of zoho_get_view_details
 
 - **Docs.** A model called `zoho_get_view_details` without `view_id` (Zod error "expected string, received undefined"). The tool text and the argument text now say that `view_id` is required, that it is an id and not a name, and that `zoho_list_views` or `zoho_describe_workspace` give the id. `zoho_get_metadata` is named for the case when only names are known.
