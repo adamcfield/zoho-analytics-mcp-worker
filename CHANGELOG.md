@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.2 — 2026-11-29 — Clearer help for SQL name errors
+
+- **Fix.** Zoho error 7407 (invalid column in a SELECT) now ends with a hint: call `zoho_describe_workspace`, then double-quote every name. The `zoho_query_data_async` description now says the same.
+- `tests/error-hint.test.ts` covers the hint.
+
 ## 1.11.1 — 2026-11-29 — Read tools work without ZOHO_ORG_ID
 
 - **Fix.** With no organization id configured, read calls failed with Zoho error 8083 ("Organization id is not present in the request header"), for example `zoho_describe_workspace`. A read call now looks up the account's default organization once and sends it. Write calls never guess an organization. Set `ZOHO_ORG_ID` to pin one.

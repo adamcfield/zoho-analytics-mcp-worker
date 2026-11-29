@@ -56,6 +56,18 @@ function fail(message: string): ToolResult {
   return { content: [{ type: "text", text: message }], isError: true };
 }
 
+/** Next-step hint for error codes that a model can fix by itself. */
+export function errorHint(code: number | null): string {
+  if (code === 7407) {
+    return (
+      "\nHint: a column or table name in the SQL is wrong or not quoted. Call zoho_describe_workspace " +
+      "to get the exact table and column names, then double-quote every name, " +
+      'for example SELECT "Region" FROM "Orders".'
+    );
+  }
+  return "";
+}
+
 /** Run an API call and normalize errors into a tool error (never throw). */
 async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
   try {
@@ -76,7 +88,8 @@ async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
       return fail(
         `Zoho Analytics API error ${err.status}` +
           (err.errorCode != null ? ` (errorCode ${err.errorCode})` : "") +
-          `\n${err.body}`,
+          `\n${err.body}` +
+          errorHint(err.errorCode),
       );
     }
     return fail(`Unexpected error: ${err instanceof Error ? err.message : String(err)}`);
@@ -691,7 +704,7 @@ export function registerTools(
     "zoho_query_data_async",
     {
       description:
-        "Start an ASYNCHRONOUS export job (for large exports you don't want to block on) and return its job_id. Provide EITHER sql_query (export the query result) OR view_id (export a whole view). Then poll zoho_get_query_job(job_id, download=true) to fetch the data once it's ready. Defaults to CSV (best for large/raw exports).",
+        "Start an ASYNCHRONOUS export job (for large exports you don't want to block on) and return its job_id. Provide EITHER sql_query (export the query result) OR view_id (export a whole view). In sql_query, first get the exact names from zoho_describe_workspace and double-quote every table and column name: SELECT \"col\" FROM \"Table\" (an unquoted or unknown name gives errorCode 7407). Then poll zoho_get_query_job(job_id, download=true) to fetch the data once it's ready. Defaults to CSV (best for large/raw exports).",
       inputSchema: {
         workspace_id: z.string().describe("Workspace id."),
         sql_query: z.string().optional().describe("SQL SELECT to export (alternative to view_id)."),
