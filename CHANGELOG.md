@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.4 — 2026-11-29 — Say why zoho_read_view_data can fail with error 8542
+
+- **Docs.** `zoho_read_view_data` now says to use the named arguments and to leave `options` empty. Zoho returns 400 (errorCode 8542, "Unknown JSON attribute(s) found in the parameter CONFIG") when a model puts an unknown key in `options`. The tool text also points to `zoho_query_data` for SQL, joins and aggregates.
+- `tests/surface.test.ts` checks the new text.
+
 ## 1.11.3 — 2026-11-29 — Say what a 404 on zoho_get_query_job means
 
 - **Docs.** `zoho_get_query_job` now says the job_id must come from `zoho_query_data_async` or `zoho_query_data`, and that the workspace_id must be the same one used to create the job. Zoho returns 404 (errorCode 8525, "no web page matching your request") for an unknown or expired job id, or a job id paired with the wrong workspace. The tool text now says: do not retry, start a new job. Models were polling with guessed or stale ids.
