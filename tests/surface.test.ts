@@ -82,6 +82,13 @@ describe("tool surface", async () => {
     expect(d).toContain("Leave `options` empty");
   });
 
+  it("zoho_get_query_table names query_table_id and where to get it", () => {
+    const tool = full.find((t) => t.name === "zoho_get_query_table");
+    expect(tool?.description).toContain("query_table_id");
+    const prop = (tool?.inputSchema.properties as Record<string, { description?: string }>).query_table_id;
+    expect(prop.description).toContain("zoho_list_views");
+  });
+
   it("MCP_CORE is a subset of the full surface", () => {
     const all = new Set(full.map((t) => t.name));
     for (const t of core) expect(all.has(t.name), t.name).toBe(true);
