@@ -511,10 +511,10 @@ export function registerTools(
     "zoho_get_metadata",
     {
       description:
-        "Look up workspace (and optionally view) metadata BY NAME rather than by id — returns workspace info and, when view_name is given, the view plus its column metadata. Handy when you only know names.",
+        "Look up workspace (and optionally view) metadata BY NAME rather than by id — returns workspace info and, when view_name is given, the view plus its column metadata. Handy when you only know names. The names must match exactly (same spelling and case). If Zoho returns 404 / errorCode 7103 \"Workspace not found\", the name is wrong: call zoho_list_workspaces and copy the name from its result.",
       inputSchema: {
-        workspace_name: z.string().describe("Workspace name."),
-        view_name: z.string().optional().describe("View/table name (omit for workspace-level metadata)."),
+        workspace_name: z.string().describe("Exact workspace name, as zoho_list_workspaces returns it. Not the workspace id."),
+        view_name: z.string().optional().describe("Exact view/table name, as zoho_list_views returns it (omit for workspace-level metadata)."),
       },
       annotations: { title: "Get metadata by name", ...READ_ONLY },
     },
