@@ -76,6 +76,12 @@ describe("tool surface", async () => {
     expect(d).toContain("start a new job");
   });
 
+  it("zoho_read_view_data says to leave options empty (error 8542)", () => {
+    const d = full.find((t) => t.name === "zoho_read_view_data")?.description ?? "";
+    expect(d).toContain("8542");
+    expect(d).toContain("Leave `options` empty");
+  });
+
   it("MCP_CORE is a subset of the full surface", () => {
     const all = new Set(full.map((t) => t.name));
     for (const t of core) expect(all.has(t.name), t.name).toBe(true);
