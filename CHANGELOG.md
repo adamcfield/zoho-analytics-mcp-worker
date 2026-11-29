@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.6 — 2026-11-29 — Name the id argument of zoho_get_query_table
+
+- **Docs.** Models called `zoho_get_query_table` without `query_table_id` (Zod error "expected string, received undefined"). Most other tools use `view_id`. The tool text and the argument text now say the name is `query_table_id` and that `zoho_list_views` with view_types `['Query Table']` gives the id.
+- `tests/surface.test.ts` checks the new text.
+
 ## 1.11.5 — 2026-11-29 — Retry the default-organization lookup after a failure
 
 - **Fix.** Since 1.11.1, a read call with no `ZOHO_ORG_ID` looks up the default organization once. The client marked the lookup as done before it ran. One failed lookup (network error, 5xx, empty list) left the client with no organization for its whole life, and every read then failed with error 8083 ("Organization id is not present in the request header"), for example `zoho_list_views`. The client now tries again on the next read, at most 3 times.

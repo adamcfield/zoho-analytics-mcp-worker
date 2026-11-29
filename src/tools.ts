@@ -1177,8 +1177,11 @@ export function registerTools(
   readTool(
     "zoho_get_query_table",
     {
-      description: "Get a query table's details, including its CURRENT SQL — read this before zoho_edit_query_table, which overwrites the SQL completely.",
-      inputSchema: { workspace_id: ID("Workspace id."), query_table_id: ID("Query table view id.") },
+      description: "Get a query table's details, including its CURRENT SQL — read this before zoho_edit_query_table, which overwrites the SQL completely. The id argument is named `query_table_id` (not view_id); find it with zoho_list_views and view_types ['Query Table'].",
+      inputSchema: {
+        workspace_id: ID("Workspace id."),
+        query_table_id: ID("Query table view id (a view_id). Required. Get it from zoho_list_views with view_types ['Query Table']."),
+      },
       annotations: { title: "Get query table", ...READ_ONLY },
     },
     async ({ workspace_id, query_table_id }) => run(() => client.getQueryTableDetails(workspace_id, query_table_id)),
