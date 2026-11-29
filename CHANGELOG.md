@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.7 — 2026-11-29 — Name the required view_id argument of zoho_get_view_details
+
+- **Docs.** A model called `zoho_get_view_details` without `view_id` (Zod error "expected string, received undefined"). The tool text and the argument text now say that `view_id` is required, that it is an id and not a name, and that `zoho_list_views` or `zoho_describe_workspace` give the id. `zoho_get_metadata` is named for the case when only names are known.
+- `tests/surface.test.ts` checks the new text.
+
 ## 1.11.6 — 2026-11-29 — Name the id argument of zoho_get_query_table
 
 - **Docs.** Models called `zoho_get_query_table` without `query_table_id` (Zod error "expected string, received undefined"). Most other tools use `view_id`. The tool text and the argument text now say the name is `query_table_id` and that `zoho_list_views` with view_types `['Query Table']` gives the id.
