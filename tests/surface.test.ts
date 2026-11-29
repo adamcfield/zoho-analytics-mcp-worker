@@ -89,6 +89,14 @@ describe("tool surface", async () => {
     expect(prop.description).toContain("zoho_list_views");
   });
 
+  it("zoho_get_view_details names view_id as required and where to get it", () => {
+    const tool = full.find((t) => t.name === "zoho_get_view_details");
+    expect(tool?.description).toContain("Required argument: `view_id`");
+    const props = tool?.inputSchema.properties as Record<string, { description?: string }>;
+    expect(props.view_id.description).toContain("zoho_list_views");
+    expect(tool?.inputSchema.required).toContain("view_id");
+  });
+
   it("MCP_CORE is a subset of the full surface", () => {
     const all = new Set(full.map((t) => t.name));
     for (const t of core) expect(all.has(t.name), t.name).toBe(true);

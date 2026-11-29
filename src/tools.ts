@@ -496,9 +496,9 @@ export function registerTools(
     "zoho_get_view_details",
     {
       description:
-        "Get details of a single view by id. By default includes column metadata (with_columns=true → withInvolvedMetaInfo), so you can see a table's columns and data types before querying it.",
+        "Get details of a single view by id. By default includes column metadata (with_columns=true → withInvolvedMetaInfo), so you can see a table's columns and data types before querying it. Required argument: `view_id` (a string; not view_name, not id, not table). It takes no workspace_id. Get the view id from zoho_list_views or zoho_describe_workspace. If you only know names, use zoho_get_metadata.",
       inputSchema: {
-        view_id: z.string().describe("View id."),
+        view_id: z.string().describe("Required. View id, from zoho_list_views or zoho_describe_workspace. Not a name."),
         with_columns: z.boolean().optional().describe("Include column / involved-meta info (default true)."),
       },
       annotations: { title: "Get view details", ...READ_ONLY },
