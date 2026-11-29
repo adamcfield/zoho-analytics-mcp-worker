@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.2 — 2026-11-29 — Clearer help for a wrong table name
+
+- **Docs fix.** A model called `zoho_query_data_async` with a table name that does not exist (Zoho error 7409). The tool text now says: call `zoho_describe_workspace` first and never guess names. Error 7409 now also returns a hint with this step.
+- `tests/surface.test.ts` covers the tool text.
+
 ## 1.11.1 — 2026-11-29 — Read tools work without ZOHO_ORG_ID
 
 - **Fix.** With no organization id configured, read calls failed with Zoho error 8083 ("Organization id is not present in the request header"), for example `zoho_describe_workspace`. A read call now looks up the account's default organization once and sends it. Write calls never guess an organization. Set `ZOHO_ORG_ID` to pin one.

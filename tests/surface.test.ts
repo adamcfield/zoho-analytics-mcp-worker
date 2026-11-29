@@ -37,6 +37,11 @@ describe("tool surface", async () => {
     expect(core.length).toBe(26);
   });
 
+  it("tells the model to describe the workspace before it writes async SQL", () => {
+    const t = full.find((x) => x.name === "zoho_query_data_async");
+    expect(t?.description).toContain("zoho_describe_workspace");
+  });
+
   it("names every tool zoho_<verb>_<noun>, snake_case, <= 64 chars, unique", () => {
     const names = full.map((t) => t.name);
     expect(new Set(names).size).toBe(names.length);

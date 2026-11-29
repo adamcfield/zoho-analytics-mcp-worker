@@ -76,7 +76,10 @@ async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
       return fail(
         `Zoho Analytics API error ${err.status}` +
           (err.errorCode != null ? ` (errorCode ${err.errorCode})` : "") +
-          `\n${err.body}`,
+          `\n${err.body}` +
+          (err.errorCode === 7409
+            ? "\nHint: use only table names that zoho_describe_workspace returns for this workspace. Do not guess a name. Put double quotes around each name in the SQL."
+            : ""),
       );
     }
     return fail(`Unexpected error: ${err instanceof Error ? err.message : String(err)}`);
@@ -691,7 +694,7 @@ export function registerTools(
     "zoho_query_data_async",
     {
       description:
-        "Start an ASYNCHRONOUS export job (for large exports you don't want to block on) and return its job_id. Provide EITHER sql_query (export the query result) OR view_id (export a whole view). Then poll zoho_get_query_job(job_id, download=true) to fetch the data once it's ready. Defaults to CSV (best for large/raw exports).",
+        "Start an ASYNCHRONOUS export job (for large exports you don't want to block on) and return its job_id. Provide EITHER sql_query (export the query result) OR view_id (export a whole view). Before you write sql_query, call zoho_describe_workspace to get the real table and column names; never guess them, and double-quote each name. Then poll zoho_get_query_job(job_id, download=true) to fetch the data once it's ready. Defaults to CSV (best for large/raw exports).",
       inputSchema: {
         workspace_id: z.string().describe("Workspace id."),
         sql_query: z.string().optional().describe("SQL SELECT to export (alternative to view_id)."),
