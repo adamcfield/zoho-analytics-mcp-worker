@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.2 — 2026-11-29 — SQL quoting rules in zoho_query_data_async
+
+- **Docs.** `zoho_query_data_async` now says to double-quote all table and column names, and to read the real names first. Models sent an unquoted `Projects.Status` and Zoho returned error 7407 (Invalid column). The tool text now matches `zoho_query_data`.
+
 ## 1.11.1 — 2026-11-29 — Read tools work without ZOHO_ORG_ID
 
 - **Fix.** With no organization id configured, read calls failed with Zoho error 8083 ("Organization id is not present in the request header"), for example `zoho_describe_workspace`. A read call now looks up the account's default organization once and sends it. Write calls never guess an organization. Set `ZOHO_ORG_ID` to pin one.

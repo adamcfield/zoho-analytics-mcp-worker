@@ -691,10 +691,10 @@ export function registerTools(
     "zoho_query_data_async",
     {
       description:
-        "Start an ASYNCHRONOUS export job (for large exports you don't want to block on) and return its job_id. Provide EITHER sql_query (export the query result) OR view_id (export a whole view). Then poll zoho_get_query_job(job_id, download=true) to fetch the data once it's ready. Defaults to CSV (best for large/raw exports).",
+        "Start an ASYNCHRONOUS export job (for large exports you don't want to block on) and return its job_id. Provide EITHER sql_query (export the query result) OR view_id (export a whole view). ZOHO SQL RULES for sql_query: double-quote ALL table and column names, and qualify columns with the table when a name has a dot or space (SELECT \"Projects\".\"Status\" FROM \"Projects\"; an unquoted Projects.Status fails with errorCode 7407 Invalid column). Get the real table and column names from zoho_describe_workspace first. Then poll zoho_get_query_job(job_id, download=true) to fetch the data once it's ready. Defaults to CSV (best for large/raw exports).",
       inputSchema: {
         workspace_id: z.string().describe("Workspace id."),
-        sql_query: z.string().optional().describe("SQL SELECT to export (alternative to view_id)."),
+        sql_query: z.string().optional().describe('SQL SELECT to export (alternative to view_id). Quote identifiers: SELECT "Table"."col" FROM "Table".'),
         view_id: z.string().optional().describe("View id to export in full (alternative to sql_query)."),
         response_format: z.enum(["csv", "json"]).optional().describe("Output format (default csv)."),
         criteria: z.string().optional().describe("Optional filter when exporting a view_id."),
