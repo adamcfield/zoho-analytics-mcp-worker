@@ -257,6 +257,7 @@ export class ZohoAnalyticsClient {
   private refreshToken?: string;
   private staticAccessToken?: string;
   private orgId?: string;
+  private orgLookedUp = false;
   private apiRoot: string;
   private accountsOrigin: string;
   private maxRetries: number;
@@ -485,6 +486,23 @@ export class ZohoAnalyticsClient {
         Authorization: `Zoho-oauthtoken ${token}`,
         Accept: "application/json",
       };
+      // No org configured: read calls use the account's default org (Zoho answers
+      // error 8083 without the header). Writes never guess an org.
+      if (!this.orgId && method === "GET" && path !== "/orgs" && !this.orgLookedUp) {
+        this.orgLookedUp = true;
+        try {
+          const r = await fetch(this.buildUrl("/orgs"), {
+            headers: { Authorization: `Zoho-oauthtoken ${token}`, Accept: "application/json" },
+            signal: AbortSignal.timeout(10_000),
+          });
+          const j = (await r.json()) as { data?: { orgs?: Array<{ orgId?: string | number; isDefault?: boolean }> } };
+          const orgs = (j.data?.orgs ?? []).filter((o) => o.orgId !== undefined);
+          const pick = orgs.find((o) => o.isDefault) ?? orgs[0];
+          if (pick) this.orgId = String(pick.orgId);
+        } catch {
+          /* best effort: the original call reports the error */
+        }
+      }
       if (this.orgId) headers["ZANALYTICS-ORGID"] = this.orgId;
       if (contentType) headers["Content-Type"] = contentType;
       if (opts.headers) Object.assign(headers, opts.headers);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.1 — 2026-11-29 — Read tools work without ZOHO_ORG_ID
+
+- **Fix.** With no organization id configured, read calls failed with Zoho error 8083 ("Organization id is not present in the request header"), for example `zoho_describe_workspace`. A read call now looks up the account's default organization once and sends it. Write calls never guess an organization. Set `ZOHO_ORG_ID` to pin one.
+- `tests/client.test.ts` covers both cases.
+
 ## 1.11.0 — 2026-11-25 — Your own Zoho client in request headers
 
 - **Bring your own key on the bearer worker.** A request with `X-Zoho-Client-Id` + `X-Zoho-Client-Secret` + `X-Zoho-Refresh-Token` (optional `X-Zoho-DC`, `X-Zoho-Org-Id`) authenticates with Zoho itself: no `MCP_AUTH_TOKEN`, and none of the worker's `ZOHO_*` client, org, DC, URL overrides or token cache is used (`src/byo-headers.ts`). Until now the only header path was the operator's shared bearer token, so the team access gateway could only reach the operator's own Zoho account.
