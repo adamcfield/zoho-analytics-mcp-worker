@@ -57,6 +57,13 @@ function fail(message: string): ToolResult {
 }
 
 /** Run an API call and normalize errors into a tool error (never throw). */
+/** Zoho error 6045 = request-rate limit. It arrives as HTTP 400, so the client does not retry it. Tell the model what to do. */
+export function rateLimitHint(errorCode: number | null): string {
+  return errorCode === 6045
+    ? "\nHint: this is a Zoho rate limit, not a mistake in your call. Do not retry at once. Wait about 60 seconds, then make the call again. Make fewer calls: use one SQL query (zoho_query_data) for many answers, and poll zoho_get_query_job slowly."
+    : "";
+}
+
 async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
   try {
     return ok(await fn());
@@ -76,7 +83,8 @@ async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
       return fail(
         `Zoho Analytics API error ${err.status}` +
           (err.errorCode != null ? ` (errorCode ${err.errorCode})` : "") +
-          `\n${err.body}`,
+          `\n${err.body}` +
+          rateLimitHint(err.errorCode),
       );
     }
     return fail(`Unexpected error: ${err instanceof Error ? err.message : String(err)}`);
@@ -691,7 +699,7 @@ export function registerTools(
     "zoho_query_data_async",
     {
       description:
-        "Start an ASYNCHRONOUS export job (for large exports you don't want to block on) and return its job_id. Provide EITHER sql_query (export the query result) OR view_id (export a whole view). ZOHO SQL RULES for sql_query: double-quote ALL table and column names, and qualify columns with the table when a name has a dot or space (SELECT \"Projects\".\"Status\" FROM \"Projects\"; an unquoted Projects.Status fails with errorCode 7407 Invalid column). Get the real table and column names from zoho_describe_workspace first. Then poll zoho_get_query_job(job_id, download=true) to fetch the data once it's ready. Defaults to CSV (best for large/raw exports).",
+        "Start an ASYNCHRONOUS export job (for large exports you don't want to block on) and return its job_id. Provide EITHER sql_query (export the query result) OR view_id (export a whole view). ZOHO SQL RULES for sql_query: double-quote ALL table and column names, and qualify columns with the table when a name has a dot or space (SELECT \"Projects\".\"Status\" FROM \"Projects\"; an unquoted Projects.Status fails with errorCode 7407 Invalid column). Get the real table and column names from zoho_describe_workspace first. Then poll zoho_get_query_job(job_id, download=true) to fetch the data once it's ready. Defaults to CSV (best for large/raw exports). If Zoho returns errorCode 6045 (rate limit), wait about 60 seconds before the next call and do not start jobs in a loop.",
       inputSchema: {
         workspace_id: z.string().describe("Workspace id."),
         sql_query: z.string().optional().describe('SQL SELECT to export (alternative to view_id). Quote identifiers: SELECT "Table"."col" FROM "Table".'),
