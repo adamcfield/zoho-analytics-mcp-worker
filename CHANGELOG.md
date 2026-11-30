@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.11 — 2026-11-30 — Explain Zoho error 8132 (async export limit)
+
+- **Docs.** Models started new export jobs while earlier ones still ran and got errorCode 8132 ("Async export limit reached") about 80 times in a day. The error text now adds a hint (finish polling the earlier jobs first), and the `zoho_query_data_async` text names 8132.
+- `tests/surface.test.ts` checks the hint and the text.
+
 ## 1.11.10 — 2026-11-29 — Say it in zoho_get_query_job: rate limit 6045
 
 - **Docs.** Models polled `zoho_get_query_job` in a tight loop and hit Zoho rate limit errorCode 6045 many times. The tool text now says: wait about 60 seconds after 6045, and poll every 10 to 15 seconds at most.

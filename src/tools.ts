@@ -61,7 +61,9 @@ function fail(message: string): ToolResult {
 export function rateLimitHint(errorCode: number | null): string {
   return errorCode === 6045
     ? "\nHint: this is a Zoho rate limit, not a mistake in your call. Do not retry at once. Wait about 60 seconds, then make the call again. Make fewer calls: use one SQL query (zoho_query_data) for many answers, and poll zoho_get_query_job slowly."
-    : "";
+    : errorCode === 8132
+      ? "\nHint: Zoho allows only a few export jobs at a time and your earlier jobs are still running. Do not start another job. Poll the earlier job_ids with zoho_get_query_job (every 10 to 15 seconds) until they finish, then start the next one."
+      : "";
 }
 
 async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
@@ -699,7 +701,7 @@ export function registerTools(
     "zoho_query_data_async",
     {
       description:
-        "Start an ASYNCHRONOUS export job (for large exports you don't want to block on) and return its job_id. Provide EITHER sql_query (export the query result) OR view_id (export a whole view). ZOHO SQL RULES for sql_query: double-quote ALL table and column names, and qualify columns with the table when a name has a dot or space (SELECT \"Projects\".\"Status\" FROM \"Projects\"; an unquoted Projects.Status fails with errorCode 7407 Invalid column). Get the real table and column names from zoho_describe_workspace first. Then poll zoho_get_query_job(job_id, download=true) to fetch the data once it's ready. Defaults to CSV (best for large/raw exports). If Zoho returns errorCode 6045 (rate limit), wait about 60 seconds before the next call and do not start jobs in a loop.",
+        "Start an ASYNCHRONOUS export job (for large exports you don't want to block on) and return its job_id. Provide EITHER sql_query (export the query result) OR view_id (export a whole view). ZOHO SQL RULES for sql_query: double-quote ALL table and column names, and qualify columns with the table when a name has a dot or space (SELECT \"Projects\".\"Status\" FROM \"Projects\"; an unquoted Projects.Status fails with errorCode 7407 Invalid column). Get the real table and column names from zoho_describe_workspace first. Then poll zoho_get_query_job(job_id, download=true) to fetch the data once it's ready. Defaults to CSV (best for large/raw exports). If Zoho returns errorCode 6045 (rate limit), wait about 60 seconds before the next call and do not start jobs in a loop. errorCode 8132 (async export limit) means earlier jobs are still running: finish polling them before you start a new one.",
       inputSchema: {
         workspace_id: z.string().describe("Workspace id."),
         sql_query: z.string().optional().describe('SQL SELECT to export (alternative to view_id). Quote identifiers: SELECT "Table"."col" FROM "Table".'),
