@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.12 — 2026-12-01 — Retry reads on rate limit 6045
+
+- **Fix.** Zoho answers its request-rate limit (errorCode 6045) with HTTP 400, so the client never retried it: 343 failed calls seen on 01/12. A GET that gets 6045 now backs off and retries (up to `maxRetries`, 1 to 8 s apart). Writes are never retried. The model hint to wait 60 s stays for the case where the retries also fail.
 ## 1.11.10 — 2026-11-29 — Say it in zoho_get_query_job: rate limit 6045
 
 - **Docs.** Models polled `zoho_get_query_job` in a tight loop and hit Zoho rate limit errorCode 6045 many times. The tool text now says: wait about 60 seconds after 6045, and poll every 10 to 15 seconds at most.
