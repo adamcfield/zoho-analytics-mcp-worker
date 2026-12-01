@@ -112,6 +112,8 @@ describe("tool surface", async () => {
     const poll = full.find((t) => t.name === "zoho_get_query_job");
     expect(poll?.description).toContain("6045");
     expect(rateLimitHint(6045)).toContain("rate limit");
+    expect(rateLimitHint(8132)).toContain("earlier jobs");
+    expect(tool?.description).toContain("8132");
     expect(rateLimitHint(7103)).toBe("");
     expect(rateLimitHint(null)).toBe("");
   });
