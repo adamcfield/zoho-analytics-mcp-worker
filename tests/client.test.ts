@@ -86,6 +86,18 @@ describe("request (JSON envelope)", () => {
     expect(f).toHaveBeenCalledTimes(2);
   });
 
+  it("retries a GET on rate limit 6045 (HTTP 400), but never a write", async () => {
+    const limited = { status: 400, body: JSON.stringify({ status: "failure", data: { errorCode: 6045, errorMessage: "rate" } }) };
+    const f = mockSequence([limited, { status: 200, body: JSON.stringify({ status: "success", data: {} }) }]);
+    vi.stubGlobal("fetch", f);
+    await mkStatic().getOrgs();
+    expect(f).toHaveBeenCalledTimes(2);
+    const g = mockSequence([limited]);
+    vi.stubGlobal("fetch", g);
+    await expect(mkStatic().addRow("w", "v", { columns: { a: 1 } })).rejects.toMatchObject({ errorCode: 6045 });
+    expect(g).toHaveBeenCalledTimes(1);
+  });
+
   it("never retries a write (no double-insert), even on 500", async () => {
     const f = mockSequence([{ status: 500, body: "boom" }]);
     vi.stubGlobal("fetch", f);

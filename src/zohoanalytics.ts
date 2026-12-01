@@ -555,7 +555,9 @@ export class ZohoAnalyticsClient {
           continue;
         }
 
-        const retryable = isIdempotent && (res.status === 429 || res.status >= 500);
+        // Zoho error 6045 (request-rate limit) arrives as HTTP 400. A read is safe to ask again after a pause.
+        const rateLimited = res.status === 400 && /"errorCode"\s*:\s*6045\b/.test(text);
+        const retryable = isIdempotent && (res.status === 429 || res.status >= 500 || rateLimited);
         if (res.ok || !retryable || attempt >= this.maxRetries) {
           return { res, text };
         }
