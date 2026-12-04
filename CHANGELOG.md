@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.14 — 2026-12-04 — Clear error for a very long SQL (520)
+
+- **Fix.** `zoho_query_data` sends the SQL in a GET URL. A query with about 450 values in an IN list got a bare HTTP 520 from Zoho's edge. The tool now refuses a SQL over about 6,000 URL-encoded characters with a clear message (use a sub-query or JOIN, or split). A 520 from Zoho now carries the same hint.
+
 ## 1.11.13 — 2026-11-30 — Explain Zoho error 8132 (async export limit)
 
 - **Docs.** Models started new export jobs while earlier ones still ran and got errorCode 8132 ("Async export limit reached") about 80 times in a day. The error text now adds a hint (finish polling the earlier jobs first), and the `zoho_query_data_async` text names 8132.

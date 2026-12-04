@@ -66,6 +66,24 @@ export function rateLimitHint(errorCode: number | null): string {
       : "";
 }
 
+/** The SQL rides in the URL of a GET. Zoho's edge answers a very long URL with HTTP 520 and no hint. Refuse early with a clear message. */
+export const MAX_SQL_URL_CHARS = 6000;
+export function guardSqlLength(sql: string): void {
+  const n = encodeURIComponent(sql).length;
+  if (n <= MAX_SQL_URL_CHARS) return;
+  throw new Error(
+    `SQL is too long (${n} characters after URL encoding; the limit is about ${MAX_SQL_URL_CHARS}). Zoho refuses a longer query with a bare error 520. ` +
+      `Do not put hundreds of values in an IN list. Use a sub-query or a JOIN on a table or view, or split the values into several smaller queries.`,
+  );
+}
+
+/** HTTP 520 from Zoho's edge: most often a query URL that is too long. */
+export function edgeErrorHint(status: number): string {
+  return status === 520
+    ? "\nHint: Zoho's edge sent this without an API reason. A very long SQL query (for example a big IN list) is the usual cause. Shorten the query: use a sub-query or JOIN, or split it."
+    : "";
+}
+
 async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
   try {
     return ok(await fn());
@@ -86,7 +104,8 @@ async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
         `Zoho Analytics API error ${err.status}` +
           (err.errorCode != null ? ` (errorCode ${err.errorCode})` : "") +
           `\n${err.body}` +
-          rateLimitHint(err.errorCode),
+          rateLimitHint(err.errorCode) +
+          edgeErrorHint(err.status),
       );
     }
     return fail(`Unexpected error: ${err instanceof Error ? err.message : String(err)}`);
@@ -647,6 +666,7 @@ export function registerTools(
     },
     async ({ workspace_id, sql_query, max_rows, timeout_seconds }) =>
       run(async () => {
+        guardSqlLength(sql_query);
         const created = (await client.createExportJobBySql(workspace_id, sql_query, "json")) as AnyRec;
         const jobId = created?.data?.jobId ?? created?.jobId;
         if (!jobId) throw new Error(`Export job was not created: ${JSON.stringify(created)}`);
