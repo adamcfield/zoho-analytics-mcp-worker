@@ -8,7 +8,7 @@ import { describe, it, expect } from "vitest";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { registerTools, rateLimitHint, READ_VERBS, RENAMES, type RegisterToolsOptions } from "../src/tools.js";
+import { registerTools, rateLimitHint, guardSqlLength, edgeErrorHint, READ_VERBS, RENAMES, type RegisterToolsOptions } from "../src/tools.js";
 import { ZohoAnalyticsClient } from "../src/zohoanalytics.js";
 
 const noFetch = (async () => {
@@ -116,6 +116,14 @@ describe("tool surface", async () => {
     expect(tool?.description).toContain("8132");
     expect(rateLimitHint(7103)).toBe("");
     expect(rateLimitHint(null)).toBe("");
+  });
+
+  it("guardSqlLength refuses a very long SQL and edgeErrorHint explains 520", () => {
+    expect(() => guardSqlLength('SELECT 1')).not.toThrow();
+    const big = `SELECT * FROM "P" WHERE "id" IN (${Array.from({ length: 450 }, (_, i) => `'${1000000000 + i}'`).join(",")})`;
+    expect(() => guardSqlLength(big)).toThrow(/too long/);
+    expect(edgeErrorHint(520)).toContain("IN list");
+    expect(edgeErrorHint(400)).toBe("");
   });
 
   it("MCP_CORE is a subset of the full surface", () => {
