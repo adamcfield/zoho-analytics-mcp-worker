@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.15 — 2026-12-15 — Default org lookup is cached and more patient
+
+- **Fix.** With a shared credential and no org id, one slow or failed `/orgs` lookup (10 s limit) left a read call without the org header, and Zoho answered 8083 "Organization id is not present". The lookup now waits 20 s, may run 3 times per client, and its result is kept per credential for the life of the isolate.
+
 ## 1.11.14 — 2026-12-04 — Clear error for a very long SQL (520)
 
 - **Fix.** `zoho_query_data` sends the SQL in a GET URL. A query with about 450 values in an IN list got a bare HTTP 520 from Zoho's edge. The tool now refuses a SQL over about 6,000 URL-encoded characters with a clear message (use a sub-query or JOIN, or split). A 520 from Zoho now carries the same hint.
