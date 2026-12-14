@@ -106,6 +106,29 @@ describe("request (JSON envelope)", () => {
   });
 });
 
+describe("default org lookup", () => {
+  it("looks the default org up once per credential and reuses it on later clients (no 8083)", async () => {
+    let orgLookups = 0;
+    const seen: Array<string | undefined> = [];
+    const f = vi.fn(async (...[url, init]: FetchArgs) => {
+      const u = String(url);
+      if (u.includes("/oauth/v2/token")) return new Response(JSON.stringify({ access_token: "AT", expires_in: 3600 }), { status: 200 });
+      if (u.includes("/restapi/v2/orgs")) {
+        orgLookups++;
+        return new Response(JSON.stringify({ data: { orgs: [{ orgId: 777, isDefault: true }] } }), { status: 200 });
+      }
+      seen.push((init?.headers as Record<string, string>)["ZANALYTICS-ORGID"]);
+      return new Response(JSON.stringify({ status: "success", data: { views: [] } }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", f);
+    const mk = () => new ZohoAnalyticsClient({ clientId: "cc-org-cache", clientSecret: "s", refreshToken: "rr-org-cache", dc: "com", backoffBaseMs: 1, maxRetries: 0 });
+    await mk().getViews("WS", {});
+    await mk().getViews("WS", {});
+    expect(orgLookups).toBe(1);
+    expect(seen).toEqual(["777", "777"]);
+  });
+});
+
 describe("CONFIG + headers", () => {
   it("URL-encodes CONFIG as a JSON query param and sends the auth + org headers", async () => {
     const f = vi.fn(async (..._args: FetchArgs) => new Response(JSON.stringify({ status: "success", data: { views: [] } }), { status: 200 }));

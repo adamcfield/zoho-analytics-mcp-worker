@@ -251,6 +251,9 @@ function b64encode(buf: ArrayBuffer): string {
   return btoa(bin);
 }
 
+/** Default org id per credential, kept for the life of the isolate (a failed lookup left calls without the org header: error 8083). */
+const DEFAULT_ORG_CACHE = new Map<string, string>();
+
 export class ZohoAnalyticsClient {
   private clientId?: string;
   private clientSecret?: string;
@@ -258,6 +261,7 @@ export class ZohoAnalyticsClient {
   private staticAccessToken?: string;
   private orgId?: string;
   private orgLookups = 0;
+  private orgCacheKey?: string;
   private apiRoot: string;
   private accountsOrigin: string;
   private maxRetries: number;
@@ -288,6 +292,11 @@ export class ZohoAnalyticsClient {
     this.refreshToken = opts.refreshToken;
     this.staticAccessToken = opts.accessToken;
     this.orgId = opts.orgId;
+    if (!this.orgId && opts.refreshToken) {
+      // Same credential on a later request: reuse the default org found earlier (isolate memory).
+      this.orgCacheKey = `${(opts.dc ?? "com").toLowerCase()}|${opts.clientId}|${opts.refreshToken}`;
+      this.orgId = DEFAULT_ORG_CACHE.get(this.orgCacheKey);
+    }
 
     const dc = (opts.dc ?? "com").toLowerCase();
     const domains = DC_DOMAINS[dc];
@@ -494,12 +503,15 @@ export class ZohoAnalyticsClient {
         try {
           const r = await fetch(this.buildUrl("/orgs"), {
             headers: { Authorization: `Zoho-oauthtoken ${token}`, Accept: "application/json" },
-            signal: AbortSignal.timeout(10_000),
+            signal: AbortSignal.timeout(20_000),
           });
           const j = (await r.json()) as { data?: { orgs?: Array<{ orgId?: string | number; isDefault?: boolean }> } };
           const orgs = (j.data?.orgs ?? []).filter((o) => o.orgId !== undefined);
           const pick = orgs.find((o) => o.isDefault) ?? orgs[0];
-          if (pick) this.orgId = String(pick.orgId);
+          if (pick) {
+            this.orgId = String(pick.orgId);
+            if (this.orgCacheKey) DEFAULT_ORG_CACHE.set(this.orgCacheKey, this.orgId);
+          }
         } catch {
           /* best effort: the original call reports the error */
         }
