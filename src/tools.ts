@@ -63,7 +63,9 @@ export function rateLimitHint(errorCode: number | null): string {
     ? "\nHint: this is a Zoho rate limit, not a mistake in your call. Do not retry at once. Wait about 60 seconds, then make the call again. Make fewer calls: use one SQL query (zoho_query_data) for many answers, and poll zoho_get_query_job slowly."
     : errorCode === 8132
       ? "\nHint: Zoho allows only a few export jobs at a time and your earlier jobs are still running. Do not start another job. Poll the earlier job_ids with zoho_get_query_job (every 10 to 15 seconds) until they finish, then start the next one."
-      : "";
+      : errorCode === 8119
+        ? "\nHint: this view is a dashboard, chart or pivot, and Zoho exports those only as PDF or HTML, not json or csv. Read the data behind it instead: zoho_describe_workspace lists the tables and query tables, then zoho_read_view_data on one of them or zoho_query_data with SQL."
+        : "";
 }
 
 /** The SQL rides in the URL of a GET. Zoho's edge answers a very long URL with HTTP 520 and no hint. Refuse early with a clear message. */
@@ -616,7 +618,7 @@ export function registerTools(
     "zoho_read_view_data",
     {
       description:
-        "Export the rows of a table/view SYNCHRONOUSLY and return them as parsed rows (response_format=json, default) — the quick way to read a whole table or a filtered slice. Use `criteria` to filter and `selected_columns` to project. NOT allowed for views over 1,000,000 rows, live-connect workspaces, or Dashboard/Query-Table views — use zoho_query_data or zoho_query_data_async for those. NOTE: columns marked PII in Zoho are silently excluded from exports. Caps returned rows at max_rows. Use the named arguments (criteria, selected_columns, response_format, max_rows) for these settings. Leave `options` empty: Zoho rejects an unknown key with error 8542 (Unknown JSON attribute(s) in CONFIG). For SQL, joins or aggregates use zoho_query_data.",
+        "Export the rows of a table/view SYNCHRONOUSLY (tables and query tables only: a dashboard, chart or pivot exports as PDF/HTML only, errorCode 8119) and return them as parsed rows (response_format=json, default) — the quick way to read a whole table or a filtered slice. Use `criteria` to filter and `selected_columns` to project. NOT allowed for views over 1,000,000 rows, live-connect workspaces, or Dashboard/Query-Table views — use zoho_query_data or zoho_query_data_async for those. NOTE: columns marked PII in Zoho are silently excluded from exports. Caps returned rows at max_rows. Use the named arguments (criteria, selected_columns, response_format, max_rows) for these settings. Leave `options` empty: Zoho rejects an unknown key with error 8542 (Unknown JSON attribute(s) in CONFIG). For SQL, joins or aggregates use zoho_query_data.",
       inputSchema: {
         workspace_id: z.string().describe("Workspace id."),
         view_id: z.string().describe("View/table id."),

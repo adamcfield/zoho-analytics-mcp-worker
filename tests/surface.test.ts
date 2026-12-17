@@ -114,6 +114,7 @@ describe("tool surface", async () => {
     expect(rateLimitHint(6045)).toContain("rate limit");
     expect(rateLimitHint(8132)).toContain("earlier jobs");
     expect(tool?.description).toContain("8132");
+    expect(rateLimitHint(8119)).toContain("dashboard");
     expect(rateLimitHint(7103)).toBe("");
     expect(rateLimitHint(null)).toBe("");
   });

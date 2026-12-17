@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.16 — 2026-12-17 — Explain Zoho error 8119 (view cannot be exported as json)
+
+- **Docs.** `zoho_read_view_data` on a dashboard, chart or pivot gets errorCode 8119 ("Only 'PDF and HTML' are allowed"). The error now says the view is not a table and points to `zoho_describe_workspace`, a table or query table, or `zoho_query_data`. The tool description says tables and query tables only.
+
 ## 1.11.15 — 2026-12-15 — Default org lookup is cached and more patient
 
 - **Fix.** With a shared credential and no org id, one slow or failed `/orgs` lookup (10 s limit) left a read call without the org header, and Zoho answered 8083 "Organization id is not present". The lookup now waits 20 s, may run 3 times per client, and its result is kept per credential for the life of the isolate.
