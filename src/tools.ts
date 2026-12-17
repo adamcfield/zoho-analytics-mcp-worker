@@ -65,6 +65,8 @@ export function rateLimitHint(errorCode: number | null): string {
       ? "\nHint: Zoho allows only a few export jobs at a time and your earlier jobs are still running. Do not start another job. Poll the earlier job_ids with zoho_get_query_job (every 10 to 15 seconds) until they finish, then start the next one."
       : errorCode === 8119
         ? "\nHint: this view is a dashboard, chart or pivot, and Zoho exports those only as PDF or HTML, not json or csv. Read the data behind it instead: zoho_describe_workspace lists the tables and query tables, then zoho_read_view_data on one of them or zoho_query_data with SQL."
+        : errorCode === 8083 || errorCode === 8084
+          ? "\nHint: Zoho needs to know which organization to use (header ZANALYTICS-ORGID; 8083 = missing, 8084 = no such organization). Call zoho_get_orgs, take the orgId you want, and set it as the connection's org (ZOHO_ORG_ID / the org field). Reads use the account's default org automatically; writes never guess."
         : errorCode === 7407
           ? "\nHint: Zoho did not find that column. Double-quote every table and column name exactly as zoho_describe_workspace lists them, and qualify a column with its table (\"Tasks\".\"Task Identifier\"). If the name is right, the column may live in another table of the workspace."
           : "";
@@ -467,6 +469,10 @@ export function registerTools(
             : client.getWorkspaces())) as AnyRec;
         const data = res?.data ?? res;
         if (verbose) return data;
+        // Zoho's org-level listing (used after the cross-org list is retired) has its own shape: pass it through.
+        if (!scope || scope === "all") {
+          if (data && data.ownedWorkspaces === undefined && data.sharedWorkspaces === undefined) return data;
+        }
         const trim = (ws: AnyRec[] | undefined) =>
           (ws ?? []).map((w) => ({ workspaceId: w.workspaceId, workspaceName: w.workspaceName, isDefault: w.isDefault ?? null }));
         // The scoped endpoints return data.workspaces; only the "all" endpoint
