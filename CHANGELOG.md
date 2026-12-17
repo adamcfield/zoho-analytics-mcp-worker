@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.17 — 2026-12-17
+
+- errorCode 7407 (invalid column) gets a hint: double-quote names exactly as zoho_describe_workspace lists them and qualify by table.
+
 ## 1.11.16 — 2026-12-17 — Explain Zoho error 8119 (view cannot be exported as json)
 
 - **Docs.** `zoho_read_view_data` on a dashboard, chart or pivot gets errorCode 8119 ("Only 'PDF and HTML' are allowed"). The error now says the view is not a table and points to `zoho_describe_workspace`, a table or query table, or `zoho_query_data`. The tool description says tables and query tables only.
