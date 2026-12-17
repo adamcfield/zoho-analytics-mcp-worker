@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.18 — 2026-12-17 — Zoho API 2.10: org header hint and org-level lists
+- Errors 8083 (ZANALYTICS-ORGID missing) and 8084 (no such organization) now say how to set the org (zoho_get_orgs, then the org setting). Zoho made the header mandatory in API 2.10.
+- The cross-org lists (`/workspaces`, `/dashboards`, `/recentviews`) stop after March 2027. They still work today; if one answers 404/410 the client uses the org-level replacement (`/orgs/workspaces`, `/orgs/dashboards`, `/orgs/recentitems`). `zoho_list_workspaces` passes an org-level answer through as is. Owned/shared lists have no replacement named by Zoho yet.
+
 ## 1.11.17 — 2026-12-17
 
 - errorCode 7407 (invalid column) gets a hint: double-quote names exactly as zoho_describe_workspace lists them and qualify by table.

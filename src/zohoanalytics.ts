@@ -647,8 +647,20 @@ export class ZohoAnalyticsClient {
     return this.request("GET", "/orgs");
   }
   /** All workspaces: data.ownedWorkspaces[] and data.sharedWorkspaces[]. */
+  /**
+   * Zoho retires the cross-org lists after March 2027 (API 2.10; replaced by /orgs/workspaces,
+   * /orgs/dashboards, /orgs/recentitems). Use the old path while it answers; if it is gone (404/410), use the org-level one.
+   */
+  private async withOrgLevelFallback(oldPath: string, newPath: string): Promise<unknown> {
+    try {
+      return await this.request("GET", oldPath);
+    } catch (e) {
+      if (e instanceof ZohoAnalyticsError && (e.status === 404 || e.status === 410)) return this.request("GET", newPath);
+      throw e;
+    }
+  }
   getWorkspaces() {
-    return this.request("GET", "/workspaces");
+    return this.withOrgLevelFallback("/workspaces", "/orgs/workspaces");
   }
   getOwnedWorkspaces() {
     return this.request("GET", "/workspaces/owned");
@@ -684,10 +696,10 @@ export class ZohoAnalyticsClient {
     return this.request("GET", `/workspaces/${enc(workspaceId)}/folders`);
   }
   getDashboards() {
-    return this.request("GET", "/dashboards");
+    return this.withOrgLevelFallback("/dashboards", "/orgs/dashboards");
   }
   getRecentViews() {
-    return this.request("GET", "/recentviews");
+    return this.withOrgLevelFallback("/recentviews", "/orgs/recentitems");
   }
   getTrashViews(workspaceId: string) {
     return this.request("GET", `/workspaces/${enc(workspaceId)}/trash`);
