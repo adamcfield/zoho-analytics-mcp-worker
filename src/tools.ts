@@ -65,7 +65,9 @@ export function rateLimitHint(errorCode: number | null): string {
       ? "\nHint: Zoho allows only a few export jobs at a time and your earlier jobs are still running. Do not start another job. Poll the earlier job_ids with zoho_get_query_job (every 10 to 15 seconds) until they finish, then start the next one."
       : errorCode === 8119
         ? "\nHint: this view is a dashboard, chart or pivot, and Zoho exports those only as PDF or HTML, not json or csv. Read the data behind it instead: zoho_describe_workspace lists the tables and query tables, then zoho_read_view_data on one of them or zoho_query_data with SQL."
-        : "";
+        : errorCode === 7407
+          ? "\nHint: Zoho did not find that column. Double-quote every table and column name exactly as zoho_describe_workspace lists them, and qualify a column with its table (\"Tasks\".\"Task Identifier\"). If the name is right, the column may live in another table of the workspace."
+          : "";
 }
 
 /** The SQL rides in the URL of a GET. Zoho's edge answers a very long URL with HTTP 520 and no hint. Refuse early with a clear message. */

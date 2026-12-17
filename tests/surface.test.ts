@@ -165,3 +165,10 @@ describe("rename aliases", () => {
     expect(JSON.stringify(ours)).toBe(JSON.stringify(native));
   });
 });
+
+import { rateLimitHint as hint7407 } from "../src/tools.js";
+describe("1.11.17 column hint", () => {
+  it("explains errorCode 7407", () => {
+    expect(hint7407(7407)).toMatch(/Double-quote/);
+  });
+});
