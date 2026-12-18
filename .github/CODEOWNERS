@@ -1,0 +1,10 @@
+# Changes to the checks themselves need the owner. A builder thread must not weaken what judges it.
+# (Review is enforced when branch protection requires code-owner review; see docs/ENFORCEMENT.md.)
+/test/                      @adamcfield
+/tests/                     @adamcfield
+/scripts/check.sh           @adamcfield
+/scripts/check.extra.sh     @adamcfield
+/scripts/stop-hook.sh       @adamcfield
+/.github/                   @adamcfield
+/.claude/settings.json      @adamcfield
+/vitest.config.ts           @adamcfield

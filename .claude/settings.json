@@ -1,0 +1,22 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/stop-hook.sh\"", "timeout": 900 }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Edit(/scripts/check.sh)",
+      "Edit(/scripts/check.extra.sh)",
+      "Edit(/scripts/stop-hook.sh)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.github/workflows/**)",
+      "Edit(/.github/CODEOWNERS)",
+      "Edit(/vitest.config.ts)"
+    ]
+  }
+}
