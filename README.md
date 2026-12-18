@@ -1,3 +1,5 @@
+> **Moved.** This code now lives in [adamcfield/mcp-workers](https://github.com/adamcfield/mcp-workers/tree/main/workers/zoho-analytics). This repo is archived and read-only.
+
 # zoho-analytics-mcp-worker
 
 The [Zoho Analytics](https://www.zoho.com/analytics/) [API v2](https://www.zoho.com/analytics/api/v2/introduction.html) exposed as a **remote [MCP](https://modelcontextprotocol.io) server**, running as a **Cloudflare Worker** (Streamable HTTP + SSE). Built on the [`agents`](https://github.com/cloudflare/agents) `McpAgent`.
