@@ -39,8 +39,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
+      - name: scripts/check.sh
+        run: bash scripts/check.sh
       - name: Deploy zoho-analytics-mcp
         if: inputs.target == 'all' || inputs.target == 'bearer' || github.event_name == 'push'
         run: npx wrangler deploy
